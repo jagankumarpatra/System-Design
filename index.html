@@ -382,7 +382,7 @@
 
   <script>
     // =========================================================================
-    // 📚 COURSE DATA STORE — DAYS 1 TO 7 INCLUDED!
+    // 📚 COURSE DATA STORE — DAYS 1 TO 8 INCLUDED!
     // =========================================================================
     const courseData = [
       {
@@ -849,9 +849,73 @@
       },
       {
         day: 8,
-        label: "Day 8: Next Lecture",
-        title: "Upcoming System Design Topic",
-        duration: "Lecture 08",
+        label: "Day 8: Database Replication",
+        title: "Database Replication: Leader-Follower, Lag, Failover & Quorums",
+        duration: "28 mins • Lecture 08",
+        status: "completed",
+        coreTakeaways: [
+          {
+            heading: "1. What is Replication & Replication vs. Sharding",
+            body: "<strong>Replication</strong> keeps exact copies of the same data across multiple database nodes for <strong>High Availability</strong>, <strong>Read Scalability</strong>, and <strong>Lower Latency</strong>.<br><strong>Replication vs. Sharding:</strong> Replication copies the <em>same</em> data across nodes (scales reads & availability); Sharding splits <em>different</em> data across nodes (scales writes & massive storage).<br><strong>Crucial Rule:</strong> Replication is <strong>NOT a backup</strong>—an accidental <code>DROP TABLE</code> on the Leader replicates and deletes data on all Followers immediately!"
+          },
+          {
+            heading: "2. Leader-Follower Architecture & Sync vs. Async",
+            body: "In <strong>Leader-Follower (Primary-Replica)</strong>, the Leader accepts all <strong>Writes</strong> and streams logs to read-only Followers.<br><strong>Synchronous:</strong> Leader waits for Follower confirmation before replying (zero data loss, slower writes).<br><strong>Asynchronous:</strong> Leader replies immediately and replicates in background (fast writes, risk of data loss on Leader crash).<br><strong>Semi-Synchronous:</strong> 1 Follower is sync (guarantees durability) and the rest are async."
+          },
+          {
+            heading: "3. Replication Lag Bugs & How to Fix Them",
+            body: "Brief delay between Leader and async Followers causes two classic bugs:<br><strong>1. Profile Picture Bug (Read-Your-Own-Writes):</strong> User uploads a photo (Leader) and refreshes (lagging Follower), seeing the old photo. <em>Fix:</em> Read the user's own editable profile from the Leader.<br><strong>2. Time-Travel Bug (Monotonic Reads):</strong> Refreshing hits fresh Replica 1, then stale Replica 2, making comments vanish. <em>Fix:</em> Consistently route each user to the same replica via User ID hash."
+          }
+        ],
+        accordionTitle: "Failover, Multi-Leader & Leaderless Quorums (Tap to expand)",
+        accordionItems: [
+          { num: "01", title: "Automated Failover & Split-Brain", desc: "When Leader Heartbeats time out, Followers elect the replica with the most up-to-date log as the new Leader. Dangers: Lost Writes (unreplicated async data discarded) and Split-Brain (two nodes both think they are Leader—prevented via Fencing Tokens / quorum)." },
+          { num: "02", title: "Multi-Leader (Master-Master) & Write Conflicts", desc: "Multiple regions each have a Leader accepting writes and syncing changes (great for multi-region & offline apps). Simultaneous edits cause Write Conflicts, resolved via Last Write Wins (LWW), CRDTs, or custom merge logic." },
+          { num: "03", title: "Leaderless Replication & Quorum (W + R > N)", desc: "Used by DynamoDB & Cassandra—no Leader; clients read/write to multiple nodes directly. With N replicas, W write confirmations, and R read nodes, ensuring W + R > N guarantees read/write overlap so you always get the latest value (healed via Read Repair & Anti-Entropy)." }
+        ],
+        caseStudy: {
+          title: "Replication Modes: Synchronous vs. Asynchronous",
+          left: {
+            name: "Synchronous Replication",
+            badge: "Strong Consistency",
+            badgeType: "green",
+            points: [
+              "Leader waits for Follower disk commit before confirming write.",
+              "Zero data loss if Leader crashes; Follower is always fresh.",
+              "Higher write latency; one dead Follower blocks writes."
+            ]
+          },
+          right: {
+            name: "Asynchronous Replication",
+            badge: "High Speed & Availability",
+            badgeType: "amber",
+            points: [
+              "Leader commits locally and responds immediately to client.",
+              "Writes stay fast even if all Followers go offline.",
+              "Causes Replication Lag & potential data loss on sudden crash."
+            ]
+          }
+        },
+        flashcards: [
+          { q: "Why is Database Replication NOT a substitute for Backups?", a: "Replication copies changes immediately—including mistakes. Running DROP TABLE on the Leader wipes all Replicas within milliseconds, whereas Backups are point-in-time snapshots." },
+          { q: "How do you fix the 'Profile Picture Bug' (Read-Your-Own-Writes anomaly)?", a: "Route reads for a user's own editable profile/data directly to the Leader (or track last-write timestamp) while reading other profiles from Replicas." },
+          { q: "What is Split-Brain during Failover and how is it prevented?", a: "A network partition tricks two nodes into both acting as Leader and corrupting data. Prevented using Fencing Tokens or odd-numbered quorum voting." },
+          { q: "Explain the Leaderless Quorum formula W + R > N.", a: "If N=3 replicas, W=2 write acks, and R=2 read nodes (2+2 > 3), the read and write nodes must overlap by at least 1 node, guaranteeing the latest data." },
+          { q: "How do you prevent 'Monotonic Reads' violations (data appearing to go back in time)?", a: "Consistently pin each user to the same Replica (e.g., by hashing their User ID) so they never bounce from a fresh replica to a lagging one." }
+        ],
+        checklist: [
+          "Explain Replication vs. Sharding and why Replication is not a backup",
+          "Compare Synchronous, Asynchronous, and Semi-Synchronous replication",
+          "Solve Read-Your-Own-Writes and Monotonic Reads lag anomalies",
+          "Walk through the 3 steps of Failover and explain Lost Writes & Split-Brain",
+          "Apply the Quorum formula (W + R > N) for Leaderless databases"
+        ]
+      },
+      {
+        day: 9,
+        label: "give ur idea",
+        title: "no idea",
+        duration: "Lecture 09",
         status: "upcoming"
       }
     ];
@@ -859,7 +923,7 @@
     // =========================================================================
     // ⚙️ APP RENDERING & INTERACTIVITY LOGIC
     // =========================================================================
-    let activeDayIndex = 6; // Opens directly on Day 7!
+    let activeDayIndex = 7; // Opens directly on Day 8!
     let fcIndex = 0;
     let fcFlipped = false;
 
