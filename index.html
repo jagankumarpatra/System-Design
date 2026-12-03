@@ -382,7 +382,7 @@
 
   <script>
     // =========================================================================
-    // 📚 COURSE DATA STORE — DAYS 1 TO 8 INCLUDED!
+    // 📚 COURSE DATA STORE — DAYS 1 TO 8 & DAY 10 INCLUDED!
     // =========================================================================
     const courseData = [
       {
@@ -919,18 +919,77 @@
         status: "upcoming"
       },
       {
-        day:9,
-        label: "give ur idea",
-        title: "no idea",
-        duration:"Lecture 09",
-        status:"upcoming"
+        day: 10,
+        label: "Day 10: Caching",
+        title: "Caching: Read/Write Patterns, Eviction Policies & Production Pitfalls",
+        duration: "33 mins • Lecture 10",
+        status: "completed",
+        coreTakeaways: [
+          {
+            heading: "1. What is Caching & Multi-Layer Caching",
+            body: "Reading repeated hot data from slow <strong>Disk</strong> bottlenecks databases. A <strong>Cache</strong> (like <strong>Redis</strong> or <strong>Memcached</strong>) stores frequently accessed data in ultra-fast <strong>RAM</strong> (&lt; 1 ms).<br><strong>Cache Hit vs. Miss:</strong> A <code>Cache Hit</code> serves data straight from RAM; a <code>Cache Miss</code> falls back to the DB (aim for a <strong>90%+ Hit Ratio</strong>).<br><strong>4 Cache Layers:</strong> <code>Client/Browser</code> → <code>CDN Edge</code> → <code>Distributed Cache (Redis)</code> → <code>DB Buffer Pool</code>."
+          },
+          {
+            heading: "2. Cache Eviction Policies (When RAM Fills Up)",
+            body: "<strong>LRU (Least Recently Used):</strong> Evicts the item untouched for the longest time (most common).<br><strong>LFU (Least Frequently Used):</strong> Evicts the item with the lowest total access count.<br><strong>FIFO (First In, First Out):</strong> Evicts the oldest inserted item like a queue.<br><strong>TTL (Time-To-Live):</strong> Sets an automatic expiration timer (e.g., <code>60s</code>) so stale data gets purged."
+          },
+          {
+            heading: "3. Three Famous Caching Pitfalls (Interview Favorites)",
+            body: "<strong>1. Cache Stampede (Thundering Herd):</strong> A viral key expires and 100K concurrent misses slam the DB simultaneously. <em>Fix:</em> Mutex lock / request coalescing so only 1 request rebuilds the cache.<br><strong>2. Cache Penetration:</strong> Repeated queries for non-existent IDs (<code>user_id = -999</code>) bypass cache and hit DB every time. <em>Fix:</em> Cache <code>null</code> values or use a <strong>Bloom Filter</strong>.<br><strong>3. Cache Avalanche:</strong> Thousands of keys expire at the exact same second. <em>Fix:</em> Add <strong>Random TTL Jitter</strong>."
+          }
+        ],
+        accordionTitle: "5 Cache Read & Write Strategies (Tap to expand)",
+        accordionItems: [
+          { num: "01", title: "Cache-Aside (Lazy Loading) — Most Common Read Pattern", desc: "App checks Cache first; on a Cache Miss, App fetches from DB, writes a copy into Cache, and returns data. Only requested data is cached, and if Redis dies, the app still falls back to DB." },
+          { num: "02", title: "Read-Through Cache", desc: "App communicates only with the Cache. On a Cache Miss, the Cache provider itself automatically loads the missing record from the DB, caches it, and returns it." },
+          { num: "03", title: "Write-Through", desc: "Every write updates both the Cache and the DB synchronously before confirming success. Guarantees zero stale data, but adds write latency and caches data that may never be read." },
+          { num: "04", title: "Write-Back (Write-Behind)", desc: "Writes go straight to Cache (ultra-fast response) and flush asynchronously to the DB in batches later. Amazing for like counters/analytics, but risks data loss if Cache crashes before flushing." },
+          { num: "05", title: "Write-Around", desc: "Writes bypass the Cache and go directly to the DB; data is loaded into Cache only when later read. Prevents flooding RAM with write-once/never-read data like logs." }
+        ],
+        caseStudy: {
+          title: "Write Strategy Trade-Off: Write-Through vs. Write-Back",
+          left: {
+            name: "Write-Through",
+            badge: "Strong Consistency",
+            badgeType: "green",
+            points: [
+              "Writes synchronously to both Cache and DB together.",
+              "Cache and DB stay 100% consistent with zero data loss.",
+              "Higher write latency (pays double write cost every time)."
+            ]
+          },
+          right: {
+            name: "Write-Back (Write-Behind)",
+            badge: "Blazing Write Speed",
+            badgeType: "amber",
+            points: [
+              "Writes to RAM Cache immediately and flushes to DB later.",
+              "Ideal for heavy write counters (likes, views, gaming scores).",
+              "Risk of losing unflushed writes if Cache node crashes."
+            ]
+          }
+        },
+        flashcards: [
+          { q: "How does Cache-Aside (Lazy Loading) handle a Cache Miss?", a: "The App queries the Database, stores the fetched result into the Cache for future requests, and returns the data to the user." },
+          { q: "What is a Cache Stampede (Thundering Herd) and how do you prevent it?", a: "When a popular key expires and thousands of concurrent requests miss the cache and slam the DB at once. Prevented via Mutex Locks (only 1 request rebuilds cache) + random TTL jitter." },
+          { q: "How do you solve Cache Penetration (repeated queries for non-existent IDs)?", a: "Cache 'null' / empty results with a short TTL or place a Bloom Filter in front to reject invalid IDs before hitting the DB." },
+          { q: "Difference between LRU and LFU cache eviction policies?", a: "LRU (Least Recently Used) evicts the item not accessed for the longest time; LFU (Least Frequently Used) evicts the item with the fewest total accesses." },
+          { q: "When should you NOT use a Cache?", a: "For write-heavy data that is rarely read, or systems requiring strict real-time consistency where even 1 second of stale data is unacceptable (e.g., bank balances)." }
+        ],
+        checklist: [
+          "Explain Cache Hit, Cache Miss, Hit Ratio, and the 4 caching layers",
+          "Compare Cache-Aside and Read-Through read patterns",
+          "Compare Write-Through, Write-Back, and Write-Around write patterns",
+          "Explain LRU, LFU, FIFO, and TTL eviction policies",
+          "Solve Cache Stampede, Cache Penetration, and Cache Avalanche pitfalls"
+        ]
       }
     ];
 
     // =========================================================================
     // ⚙️ APP RENDERING & INTERACTIVITY LOGIC
     // =========================================================================
-    let activeDayIndex = 7; // Opens directly on Day 8!
+    let activeDayIndex = 9; // Opens directly on Day 10!
     let fcIndex = 0;
     let fcFlipped = false;
 
