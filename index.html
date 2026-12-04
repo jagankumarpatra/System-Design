@@ -382,7 +382,7 @@
 
   <script>
     // =========================================================================
-    // 📚 COURSE DATA STORE — DAYS 1 TO 8 & DAY 10 INCLUDED!
+    // 📚 COURSE DATA STORE — DAYS 1 TO 8, DAY 10 & DAY 11 INCLUDED!
     // =========================================================================
     const courseData = [
       {
@@ -983,13 +983,78 @@
           "Explain LRU, LFU, FIFO, and TTL eviction policies",
           "Solve Cache Stampede, Cache Penetration, and Cache Avalanche pitfalls"
         ]
+      },
+      {
+        day: 11,
+        label: "Day 11: Object Storage & CDNs",
+        title: "Object Storage (Amazon S3) & Content Delivery Networks (CDNs)",
+        duration: "32 mins • Lecture 11",
+        status: "completed",
+        coreTakeaways: [
+          {
+            heading: "1. Golden Media Rule: Object Storage + Database URLs",
+            body: "Never store heavy photos or videos as <code>BLOB</code>s inside SQL/NoSQL databases (bloats storage & slows backups) or on local server disks (breaks stateless scaling). Store actual media files in <strong>Object Storage (e.g., Amazon S3)</strong> and save only lightweight <strong>metadata + S3 URLs</strong> in your database."
+          },
+          {
+            heading: "2. Anatomy of Object Storage & Pre-Signed URLs",
+            body: "Unlike nested folder trees, Object Storage uses a flat namespace of <strong>Buckets</strong> containing self-contained <strong>Objects</strong> (<code>Data Payload</code> + <code>Metadata</code> + <code>Unique Key/URL</code>) with <strong>11 nines (99.999999999%) durability</strong>.<br><strong>Direct Uploads:</strong> To avoid routing heavy video uploads through your backend servers, your server generates a temporary <strong>Pre-Signed URL</strong> so the client uploads <em>directly</em> to S3."
+          },
+          {
+            heading: "3. How CDNs Cut Global Latency & Stale Cache Fixes",
+            body: "A <strong>CDN</strong> (Cloudflare, CloudFront, Akamai) caches static files at global <strong>Edge Servers (PoPs)</strong> close to users—delivering Reels in ~15ms instead of crossing undersea cables to the Origin S3 bucket.<br><strong>Updating Cached Files:</strong> Instead of slow global Cache Purges, use <strong>File Versioning / Content Hashing</strong> (<code>profile_v2.jpg</code>) so the CDN immediately fetches the new URL."
+          }
+        ],
+        accordionTitle: "Storage Models & CDN Delivery Modes (Tap to expand)",
+        accordionItems: [
+          { num: "01", title: "File Storage (Hierarchical Folders)", desc: "Traditional directory tree (C:/Photos/2026/img.jpg). Easy for local computers, but slows down when managing billions of unstructured media files." },
+          { num: "02", title: "Block Storage (Raw Volumes — e.g., AWS EBS)", desc: "Splits disks into fixed-size raw blocks mounted directly to a server like a hard drive. Ultra-fast low-latency I/O for databases, but expensive and tied to a single server zone." },
+          { num: "03", title: "Object Storage (Flat Namespace — e.g., Amazon S3)", desc: "Stores immutable objects accessed via HTTP APIs. Virtually infinite scale and ultra-cheap, but cannot be edited in-place (must overwrite the full object)." },
+          { num: "04", title: "Pull CDN vs. Push CDN", desc: "Pull CDN (lazy) fetches files from Origin only on the first regional user request and caches until TTL expires. Push CDN proactively uploads files to all edge servers upfront (great for scheduled movie/game launches)." }
+        ],
+        caseStudy: {
+          title: "CDN Caching Strategies: Pull CDN vs. Push CDN",
+          left: {
+            name: "Pull CDN (Lazy Loading)",
+            badge: "Most Common",
+            badgeType: "green",
+            points: [
+              "CDN pulls from S3 Origin only when a regional user first requests it.",
+              "Zero manual sync; edge servers only store popular regional files.",
+              "First user in a region experiences a single Cache Miss delay."
+            ]
+          },
+          right: {
+            name: "Push CDN (Proactive)",
+            badge: "Zero First-Hit Miss",
+            badgeType: "amber",
+            points: [
+              "Backend uploads files directly to all global Edge servers upfront.",
+              "Even the very first user gets instant edge delivery.",
+              "Higher edge storage cost; best for small sites or big scheduled releases."
+            ]
+          }
+        },
+        flashcards: [
+          { q: "Where should an app like Instagram store photos/videos vs. post captions?", a: "Store actual photos/videos in Object Storage (Amazon S3) + CDN, and store post captions, user IDs, and S3 URLs in the Database." },
+          { q: "What are the 3 components of every Object in Object Storage?", a: "1. Data (raw binary bytes), 2. Metadata (content-type, size, permissions), and 3. Unique Key / URL." },
+          { q: "How do Pre-Signed URLs protect your backend servers during media uploads?", a: "The backend generates a temporary signed S3 link so the user's phone uploads large photos/videos directly to S3, bypassing your API servers." },
+          { q: "What happens on a CDN Edge Cache Miss vs. Cache Hit?", a: "Cache Hit serves the file straight from the nearby Edge server (~15ms). Cache Miss fetches it from the Origin (S3), caches it at the Edge, and serves the user." },
+          { q: "What is the best way to update a file on a CDN without waiting for TTL expiration?", a: "File Versioning / Content Hashing—upload the new file under a new URL (e.g., avatar_v2.jpg) and update the URL pointer in your database." }
+        ],
+        checklist: [
+          "Explain why media files belong in Object Storage rather than a Database",
+          "Compare File Storage, Block Storage (EBS), and Object Storage (S3)",
+          "Trace the Pre-Signed URL direct upload flow",
+          "Compare Pull CDN vs. Push CDN and trace Edge Cache Hit/Miss",
+          "Explain File Versioning vs. Cache Invalidation for updating CDN assets"
+        ]
       }
     ];
 
     // =========================================================================
     // ⚙️ APP RENDERING & INTERACTIVITY LOGIC
     // =========================================================================
-    let activeDayIndex = 9; // Opens directly on Day 10!
+    let activeDayIndex = 10; // Opens directly on Day 11!
     let fcIndex = 0;
     let fcFlipped = false;
 
